@@ -148,6 +148,7 @@ jobs:
       if: runner.os == 'macOS'
       run: |
           # brew update-if-needed && brew install automake nasm autoconf-archive nuget ${{ matrix.brew_extra }}
+          brew install autoconf@2.73
           brew list --versions
           sudo xcode-select --switch "$DEVELOPER_DIR"
           xcrun --show-sdk-version
