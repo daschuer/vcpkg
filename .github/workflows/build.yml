@@ -197,7 +197,7 @@ jobs:
       shell: bash
       run: |
         NUGET_EXE=$(./vcpkg fetch nuget | tail -n 1)
-        if [ "$RUNNER_OS" = "Windows" ]; then
+        if [ "$RUNNER_OS" = "Windows" ] || [[ "$NUGET_EXE" != *.exe ]]; then
           NUGET="$NUGET_EXE"
         else
           NUGET="mono $NUGET_EXE"
@@ -212,7 +212,7 @@ jobs:
       shell: bash
       run: |
         NUGET_EXE=$(./vcpkg fetch nuget | tail -n 1)
-        if [ "$RUNNER_OS" = "Windows" ]; then
+        if [ "$RUNNER_OS" = "Windows" ] || [[ "$NUGET_EXE" != *.exe ]]; then
           NUGET="$NUGET_EXE"
         else
           NUGET="mono $NUGET_EXE"
