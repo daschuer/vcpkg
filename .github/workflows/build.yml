@@ -193,6 +193,9 @@ jobs:
             pkg-config \
             python3-jinja2
           echo "VCPKG_MAX_CONCURRENCY=3" >> "${GITHUB_ENV}"
+          # nuget is a wrapper script installed with mono-complete
+          # vcpkg triest to call it with mono which fails
+          sudo rm -f /usr/bin/nuget
 
     - name: Bootstrap vcpkg
       run: ${{ matrix.vcpkg_bootstrap }}
