@@ -205,6 +205,7 @@ jobs:
       if: github.event_name == 'push' && github.repository_owner == 'mixxxdj'
       shell: bash
       run: |
+        ./vcpkg fetch nuget
         NUGET_EXE=$(./vcpkg fetch nuget | tail -n 1)
         if [ "$RUNNER_OS" = "Windows" ] || [[ "$NUGET_EXE" != *.exe ]]; then
           NUGET="$NUGET_EXE"
