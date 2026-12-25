@@ -15,45 +15,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: windows-2022
-            deps_name: x64-windows
-            vcpkg_path: C:\mixxx-vcpkg
-            vcpkg_bootstrap: .\bootstrap-vcpkg.bat
-            vcpkg_triplet: x64-windows
-            vcpkg_host_triplet: x64-windows
-            check_disk_space: Get-PSDrive
-          - os: windows-11-arm
-            deps_name: arm64-windows
-            vcpkg_path: C:\mixxx-vcpkg
-            vcpkg_bootstrap: .\bootstrap-vcpkg.bat
-            vcpkg_triplet: arm64-windows
-            vcpkg_host_triplet: arm64-windows
-            check_disk_space: Get-PSDrive
-          - os: macos-15-intel
-            deps_name: x64-osx
-            vcpkg_path: /Users/runner/mixxx-vcpkg
-            vcpkg_bootstrap: ./bootstrap-vcpkg.sh
-            vcpkg_triplet: x64-osx-min1100
-            vcpkg_host_triplet: x64-osx-min1100
-            developer_dir: /Applications/Xcode_16.4.app/Contents/Developer
-            check_disk_space: df -h
-          - os: macos-15-intel
-            deps_name: arm64-osx-cross
-            vcpkg_path: /Users/runner/mixxx-vcpkg
-            vcpkg_bootstrap: ./bootstrap-vcpkg.sh
-            vcpkg_triplet: arm64-osx-min1100
-            vcpkg_host_triplet: x64-osx-min1100-release
-            developer_dir: /Applications/Xcode_16.4.app/Contents/Developer
-            check_disk_space: df -h
-          - os: macos-15
-            deps_name: arm64-osx
-            vcpkg_path: /Users/runner/mixxx-vcpkg
-            vcpkg_bootstrap: ./bootstrap-vcpkg.sh
-            vcpkg_triplet: arm64-osx-min1100
-            vcpkg_host_triplet: arm64-osx-min1100
-            developer_dir: /Applications/Xcode_16.4.app/Contents/Developer
-            brew_extra: libtool
-            check_disk_space: df -h
           - os: ubuntu-22.04
             deps_name: x64-linux
             vcpkg_path: /home/runner/mixxx-vcpkg
@@ -67,16 +28,6 @@ jobs:
             vcpkg_bootstrap: ./bootstrap-vcpkg.sh
             vcpkg_triplet: arm64-linux
             vcpkg_host_triplet: arm64-linux
-            check_disk_space: df -h
-          - os: ubuntu-22.04
-            deps_name: arm64-android
-            vcpkg_path: /home/runner/mixxx-vcpkg
-            vcpkg_bootstrap: ./bootstrap-vcpkg.sh
-            vcpkg_triplet: arm64-android
-            vcpkg_host_triplet: x64-linux-release
-            android_api: 36
-            android_version: 36.0.0
-            android_ndk: 28.0.13004108
             check_disk_space: df -h
     env:
       VCPKG_DEFAULT_TRIPLET: ${{ matrix.vcpkg_triplet }}
@@ -221,14 +172,18 @@ jobs:
       if: github.event_name == 'pull_request' || github.repository_owner != 'mixxxdj'
       shell: bash
       run: |
+        ./vcpkg fetch nuget
         NUGET_EXE=$(./vcpkg fetch nuget | tail -n 1)
         if [ "$RUNNER_OS" = "Windows" ] || [[ "$NUGET_EXE" != *.exe ]]; then
           NUGET="$NUGET_EXE"
         else
           NUGET="mono $NUGET_EXE"
         fi
+        echo hier1
         $NUGET sources add -Name "mixxx-github-packages" -Source "https://nuget.pkg.github.com/mixxxdj/index.json" -UserName "${{ github.repository_owner }}" -Password "${{ secrets.GITHUB_TOKEN }}" -StorePasswordInClearText
+        echo hier2
         $NUGET setapikey "${{ secrets.GITHUB_TOKEN }}" -Source "mixxx-github-packages"
+        echo hier3
         echo "VCPKG_BINARY_SOURCES=clear;nuget,mixxx-github-packages,read;" >> "${GITHUB_ENV}"
       working-directory: ${{ matrix.vcpkg_path }}
 
